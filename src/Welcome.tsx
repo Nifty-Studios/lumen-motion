@@ -1,5 +1,6 @@
-// First-launch welcome: night gives way to dawn, the sun rises in the corner, clouds drift
-// in, "Lumen" assembles, and a frosted page slides up and starts writing itself.
+// First-launch welcome (2.0): night gives way to dawn, the sun rises in the corner, clouds
+// drift in, "Lumen" assembles, and three frosted cards rise in turn: Tasks ticking off, a Note
+// writing itself, and Writing with index cards and a goal ring filling.
 // Works in landscape (desktop) and portrait (phone): sizes come from the frame.
 
 import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
@@ -19,7 +20,9 @@ const STARS = Array.from({ length: 90 }, (_, i) => ({
   phase: random(`p${i}`) * Math.PI * 2,
 }));
 
-const LINES = ["Morning pages", "Ideas for the trip", "Call mum on Sunday"];
+const TASKS = ["Call mum on Sunday", "Water the plants", "Book the dentist"];
+const NOTE = ["Ideas for the trip", "Lisbon in spring, by train", "Pack light, write daily"];
+const CARDS = ["The storm", "Mara's choice", "Morning"];
 
 export const Welcome: React.FC = () => {
   const frame = useCurrentFrame();
@@ -41,7 +44,6 @@ export const Welcome: React.FC = () => {
 
   const letters = "Lumen".split("");
   const titleStart = 1.9 * fps;
-  const cardIn = spring({ frame: frame - 3.9 * fps, fps, config: { damping: 18, mass: 0.8 } });
   const fadeOut = interpolate(frame, [durationInFrames - 0.6 * fps, durationInFrames], [1, 0], clamp);
 
   return (
@@ -111,7 +113,7 @@ export const Welcome: React.FC = () => {
       })}
 
       {/* The name, letter by letter. */}
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: portrait ? "flex-start" : "center", paddingTop: portrait ? height * 0.34 : 0 }}>
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: portrait ? "flex-start" : "center", paddingTop: portrait ? height * 0.29 : 0 }}>
         <div style={{ marginTop: portrait ? 0 : -unit * 0.16, display: "flex", fontFamily: serif, fontWeight: 600, fontSize: unit * 0.17, color: "#fffaf0", letterSpacing: "-0.02em" }}>
           {letters.map((ch, i) => {
             const t = frame - titleStart - i * 0.09 * fps;
@@ -135,57 +137,153 @@ export const Welcome: React.FC = () => {
           style={{
             fontFamily: serif,
             fontWeight: 300,
-            fontSize: unit * 0.042,
+            fontSize: unit * (portrait ? 0.036 : 0.042),
             color: "rgba(255,250,240,0.86)",
             marginTop: unit * 0.01,
             opacity: interpolate(frame, [3 * fps, 3.8 * fps], [0, 1], clamp),
             translate: `0px ${interpolate(frame, [3 * fps, 3.9 * fps], [unit * 0.02, 0], { ...clamp, easing: smooth })}px`,
           }}
         >
-          Your notes, under your own sky.
+          Tasks, notes and writing, under your own sky.
         </div>
       </AbsoluteFill>
 
-      {/* A frosted page slides up and starts writing. */}
+      {/* Three frosted cards rise in turn: Tasks, Notes, Writing. */}
       <div
         style={{
           position: "absolute",
           left: "50%",
-          bottom: portrait ? height * 0.12 : -unit * 0.05,
-          width: portrait ? width * 0.82 : unit * 0.82,
-          translate: `-50% ${interpolate(cardIn, [0, 1], [unit * 0.6, 0])}px`,
-          borderRadius: unit * 0.035,
-          padding: `${unit * 0.035}px ${unit * 0.045}px ${unit * 0.06}px`,
-          background: "rgba(16,20,40,0.42)",
-          backdropFilter: "blur(24px)",
-          boxShadow: "0 30px 80px -20px rgba(0,0,0,0.45)",
-          fontFamily: sans,
-          color: "rgba(255,255,255,0.92)",
+          bottom: portrait ? height * 0.08 : unit * 0.07,
+          translate: "-50% 0",
+          display: "flex",
+          flexDirection: portrait ? "column" : "row",
+          gap: unit * 0.03,
+          width: portrait ? width * 0.84 : undefined,
         }}
       >
-        <div style={{ fontFamily: serif, fontWeight: 600, fontSize: unit * 0.04, marginBottom: unit * 0.02 }}>Today</div>
-        {LINES.map((line, i) => {
-          const start = 4.5 * fps + i * 0.55 * fps;
-          const chars = Math.floor(interpolate(frame, [start, start + 0.5 * fps], [0, line.length], clamp));
-          const typing = frame >= start && chars < line.length;
+        {(["Tasks", "Notes", "Writing"] as const).map((name, i) => {
+          const at = 3.9 * fps + i * 0.35 * fps;
+          const rise = spring({ frame: frame - at, fps, config: { damping: 18, mass: 0.8 } });
           return (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: unit * 0.018, fontSize: unit * 0.03, height: unit * 0.05, opacity: frame >= start ? 1 : 0 }}>
-              <div
-                style={{
-                  width: unit * 0.024,
-                  height: unit * 0.024,
-                  borderRadius: unit * 0.007,
-                  background: i === 0 && frame > start + 0.9 * fps ? "#8ab4ff" : "rgba(255,255,255,0.22)",
-                }}
-              />
-              <span>
-                {line.slice(0, chars)}
-                {typing ? <span style={{ opacity: Math.round(frame / 6) % 2 ? 1 : 0.2 }}>|</span> : null}
-              </span>
+            <div
+              key={name}
+              style={{
+                width: portrait ? "100%" : unit * 0.4,
+                height: portrait ? height * 0.13 : unit * 0.24,
+                translate: `0px ${interpolate(rise, [0, 1], [unit * 0.5, 0])}px`,
+                opacity: interpolate(rise, [0, 0.4], [0, 1], clamp),
+                borderRadius: unit * 0.03,
+                padding: `${unit * 0.026}px ${unit * 0.032}px`,
+                background: "rgba(16,20,40,0.42)",
+                backdropFilter: "blur(24px)",
+                boxShadow: "0 30px 80px -20px rgba(0,0,0,0.45)",
+                fontFamily: sans,
+                color: "rgba(255,255,255,0.92)",
+                overflow: "hidden",
+                boxSizing: "border-box",
+              }}
+            >
+              <div style={{ fontFamily: serif, fontWeight: 600, fontSize: unit * (portrait ? 0.034 : 0.03), marginBottom: unit * 0.012 }}>{name}</div>
+              {name === "Tasks" && <TaskList frame={frame} start={at + 0.4 * fps} fps={fps} unit={unit} portrait={portrait} />}
+              {name === "Notes" && <NoteLines frame={frame} start={at + 0.4 * fps} fps={fps} unit={unit} portrait={portrait} />}
+              {name === "Writing" && <Cards frame={frame} start={at + 0.4 * fps} fps={fps} unit={unit} portrait={portrait} />}
             </div>
           );
         })}
       </div>
     </AbsoluteFill>
+  );
+};
+
+interface Part {
+  frame: number;
+  start: number;
+  fps: number;
+  unit: number;
+  portrait: boolean;
+}
+
+/** Three to-dos; each ticks itself off in turn. */
+const TaskList: React.FC<Part> = ({ frame, start, fps, unit, portrait }) => (
+  <>
+    {TASKS.slice(0, portrait ? 2 : 3).map((t, i) => {
+      const done = frame > start + (0.5 + i * 0.45) * fps;
+      const pop = spring({ frame: frame - (start + (0.5 + i * 0.45) * fps), fps, config: { damping: 12 } });
+      return (
+        <div key={t} style={{ display: "flex", alignItems: "center", gap: unit * 0.014, fontSize: unit * 0.024, height: unit * 0.042 }}>
+          <div
+            style={{
+              width: unit * 0.024,
+              height: unit * 0.024,
+              borderRadius: "50%",
+              boxShadow: done ? undefined : "inset 0 0 0 2px rgba(255,255,255,0.45)",
+              background: done ? "#8ab4ff" : "transparent",
+              scale: String(done ? 0.85 + 0.15 * pop : 1),
+            }}
+          />
+          <span style={{ opacity: done ? 0.55 : 1, textDecoration: done ? "line-through" : "none" }}>{t}</span>
+        </div>
+      );
+    })}
+  </>
+);
+
+/** A note writing itself, line by line. */
+const NoteLines: React.FC<Part> = ({ frame, start, fps, unit, portrait }) => (
+  <>
+    {NOTE.slice(0, portrait ? 2 : 3).map((line, i) => {
+      const at = start + i * 0.55 * fps;
+      const chars = Math.floor(interpolate(frame, [at, at + 0.5 * fps], [0, line.length], clamp));
+      const typing = frame >= at && chars < line.length;
+      return (
+        <div key={i} style={{ fontSize: unit * (i === 0 ? 0.026 : 0.022), fontWeight: i === 0 ? 500 : 400, height: unit * 0.042, opacity: frame >= at ? (i === 0 ? 1 : 0.8) : 0 }}>
+          {line.slice(0, chars)}
+          {typing ? <span style={{ opacity: Math.round(frame / 6) % 2 ? 1 : 0.2 }}>|</span> : null}
+        </div>
+      );
+    })}
+  </>
+);
+
+/** Index cards settling on a board, and the day's word goal filling. */
+const Cards: React.FC<Part> = ({ frame, start, fps, unit, portrait }) => {
+  const goal = interpolate(frame, [start + 0.3 * fps, start + 1.6 * fps], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const r = unit * 0.026;
+  const len = 2 * Math.PI * r;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: unit * 0.02 }}>
+      <div style={{ display: "flex", gap: unit * 0.01 }}>
+        {CARDS.slice(0, portrait ? 3 : 2).map((c, i) => {
+          const s = spring({ frame: frame - (start + i * 0.2 * fps), fps, config: { damping: 14 } });
+          return (
+            <div
+              key={c}
+              style={{
+                width: unit * 0.085,
+                height: unit * 0.1,
+                borderRadius: unit * 0.008,
+                background: "rgba(255,250,240,0.92)",
+                color: "#2a2a35",
+                fontSize: unit * 0.013,
+                fontFamily: serif,
+                fontWeight: 600,
+                padding: unit * 0.008,
+                boxSizing: "border-box",
+                rotate: `${[-3, 2, -1][i]}deg`,
+                translate: `0px ${interpolate(s, [0, 1], [unit * 0.06, 0])}px`,
+                opacity: interpolate(s, [0, 0.3], [0, 1], clamp),
+              }}
+            >
+              {c}
+              <div style={{ height: 2, background: "#8ab4ff", width: "60%", marginTop: unit * 0.008, borderRadius: 2 }} />
+            </div>
+          );
+        })}
+      </div>
+      <svg width={r * 2 + 8} height={r * 2 + 8} style={{ rotate: "-90deg" }}>
+        <circle cx={r + 4} cy={r + 4} r={r} fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth={unit * 0.007} />
+        <circle cx={r + 4} cy={r + 4} r={r} fill="none" stroke="#8ab4ff" strokeWidth={unit * 0.007} strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - goal)} />
+      </svg>
+    </div>
   );
 };
