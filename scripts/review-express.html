@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Steam Express · Lumen</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: #181310;
+      color: #f6ecde;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+      max-width: 1660px;
+      padding: 4vw;
+    }
+    header,
+    footer,
+    nav,
+    .caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(42px, 6vw, 86px)/1.1 Georgia,
+        serif;
+      margin: 10px 0 16px;
+    }
+    h2 {
+      font-size: clamp(22px, 2.4vw, 34px);
+      margin: 0 0 20px;
+    }
+    small,
+    span,
+    a {
+      font:
+        14px/1.5 ui-monospace,
+        Consolas,
+        monospace;
+      color: #dfb478;
+    }
+    small {
+      margin-right: 1.3em;
+      letter-spacing: 0.05em;
+    }
+    p {
+      color: #c4b5a5;
+      margin: 4px 0;
+    }
+    section {
+      border-top: 1px solid #584534;
+      margin-top: 36px;
+      padding-top: 26px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #61513e;
+      background: none;
+      cursor: pointer;
+      padding: 7px 13px;
+      border-radius: 4px;
+    }
+    .row button {
+      border: 0;
+      padding: 0;
+      cursor: zoom-in;
+      text-align: left;
+    }
+    img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16/9;
+      object-fit: contain;
+      background: #110d0b;
+    }
+    button:hover,
+    button:focus-visible,
+    a:hover {
+      color: #dfb478;
+    }
+    .row button:hover img,
+    .row button:focus-visible img {
+      box-shadow: 0 0 0 2px #dfb478;
+    }
+    .caption {
+      padding-top: 10px;
+      font: inherit;
+      color: inherit;
+    }
+    dialog {
+      background: #181310;
+      color: inherit;
+      border: 1px solid #584534;
+      width: min(97vw, 1314px);
+      padding: 16px;
+      max-height: 98dvh;
+      max-width: 98vw;
+    }
+    dialog::backdrop {
+      background: rgba(10, 7, 5, 0.94);
+    }
+    dialog img {
+      max-height: calc(95dvh - 165px);
+      margin: 12px 0;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    body:has(dialog[open]) {
+      overflow: hidden;
+    }
+    @media (max-width: 720px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding-top: 20px;
+      }
+      dialog {
+        font-size: 14px;
+        padding: 8px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <span>Lumen &nbsp; / &nbsp; Still frame review</span>
+      <h1>Steam Express</h1>
+    </div>
+    <div>
+      <span>9 shots &nbsp; / &nbsp; 27 stills</span>
+      <p>1280 × 720 &nbsp; · &nbsp; 60 fps &nbsp; · &nbsp; 15 seconds</p>
+    </div>
+  </header>
+  <p>Open a still to inspect it. Use the left and right arrows to compare frames. Press Esc to return.</p>
+  <main></main>
+  <dialog aria-labelledby="label">
+    <nav><strong id="label" aria-live="polite"></strong><button id="close" autofocus>Close</button></nav>
+    <img id="full" alt="" />
+    <footer>
+      <button id="prev">Previous</button><a download id="save">Save PNG</a><button id="next">Next</button>
+    </footer>
+  </dialog>
+  <script>
+    const shots = /* shots */ [];
+    const get = (selector) => document.querySelector(selector);
+    const dialog = get("dialog");
+    const frames = [];
+    let current = 0;
+    function show(index) {
+      if (index < 0 || index >= frames.length) return;
+      current = index;
+      const { file, title } = frames[current];
+      get("#full").src = file;
+      get("#full").alt = title;
+      get("#label").textContent = title;
+      get("#save").href = file;
+      get("#prev").disabled = index === 0;
+      get("#next").disabled = index === frames.length - 1;
+      if (!dialog.open) dialog.showModal();
+    }
+    for (const { number, name, stills } of shots) {
+      const section = document.createElement("section");
+      section.innerHTML = "<h2><small>" + number + "</small>" + name + '</h2><div class="row"></div>';
+      for (const { file, frame, label } of stills) {
+        const n = String(frame).padStart(3, "0");
+        const title = number + " · " + name + " · " + label + " · Frame " + n;
+        const i = frames.push({ file, title }) - 1;
+        const button = document.createElement("button");
+        button.innerHTML =
+          '<img alt="" width="1280" style="height:auto" src="' +
+          file +
+          '"><span class="caption">' +
+          label +
+          "<span>Frame " +
+          n +
+          "</span></span>";
+        button.setAttribute("aria-label", title);
+        button.onclick = () => show(i);
+        section.lastElementChild.append(button);
+      }
+      get("main").append(section);
+    }
+    get("#prev").onclick = () => show(current - 1);
+    get("#next").onclick = () => show(current + 1);
+    get("#close").onclick = () => dialog.close();
+    dialog.onkeydown = (event) => {
+      if (event.key === "ArrowLeft") show(current - 1);
+      if (event.key === "ArrowRight") show(current + 1);
+    };
+  </script>
+</html>
