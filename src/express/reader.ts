@@ -1,3 +1,4 @@
+import { expression } from "./expression";
 import { newspaper, pinch } from "./newsprint";
 import type { Pose } from "./performance";
 
@@ -36,119 +37,6 @@ function stroke(c: Brush, path: string, ink: string, width: number) {
   c.lineWidth = width;
   c.strokeStyle = ink;
   c.stroke(new Path2D(path));
-}
-
-// The eye in the painting already looks down. In profile the outer
-// corner stays high, even with the lashes resting against the lower lid.
-function eyelids(c: Brush, blink: number, glance: number) {
-  if (!blink && !glance) return;
-  c.save();
-  const open = 1 - blink;
-  const look = glance * open;
-  const innerY = 409.4 - 5.8 * look;
-  const outerY = 398.1 + 0.6 * blink;
-  const lower = 413.7 - 6.2 * look - 1.1 * blink;
-  const upper = lower - open * (9.2 + 1.8 * look);
-  // Blend the edges into the painted socket, keeping the brow and the
-  // outer fold visible. Only the opening between the lids reveals the iris.
-  c.globalAlpha = Math.min(1, (blink + glance) * 3);
-  const skin = c.createRadialGradient(1409, 405, 6, 1409, 405, 13.5);
-  skin.addColorStop(0, "#ad6040");
-  skin.addColorStop(0.44, "#ad603ff0");
-  skin.addColorStop(1, "#ad5f3f00");
-  c.fillStyle = skin;
-  c.fillRect(1398, 393, 25, 25);
-  const lid = c.createLinearGradient(1407, 395, 1411, 411);
-  lid.addColorStop(0, "#72331c62");
-  lid.addColorStop(0.45, "#ce8259ac");
-  lid.addColorStop(1, "#69341d9c");
-  c.beginPath();
-  c.moveTo(1401, innerY);
-  c.quadraticCurveTo(1409, upper, 1419, outerY);
-  c.quadraticCurveTo(1412, 392 + blink * 3, 1402, 396 + blink * 2);
-  c.closePath();
-  c.fillStyle = lid;
-  c.fill();
-
-  // The crease unfolds as the upper lid comes down.
-  c.beginPath();
-  c.moveTo(1404, 403 - 2 * look);
-  c.quadraticCurveTo(1399, 392 + blink * 5, 1416, 396 + blink * 1.4);
-  c.strokeStyle = `rgba(76,29,16,${0.58 - 0.32 * blink})`;
-  c.lineWidth = 1.05;
-  c.stroke();
-
-  c.globalAlpha = 1;
-  if (open > 0) {
-    c.save();
-    c.beginPath();
-    c.moveTo(1401, innerY);
-    c.quadraticCurveTo(1409, upper, 1419, outerY);
-    c.quadraticCurveTo(1409, lower, 1401, innerY);
-    c.clip();
-    c.fillStyle = "#af7e60";
-    c.fillRect(1399, 396, 22, 17);
-    const x = 1409 - 2.9 * glance,
-      y = 406.6 - 5.7 * glance;
-    c.fillStyle = "#48271b";
-    c.beginPath();
-    c.ellipse(x, y, 4.8, 5, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = "#190f0d";
-    c.beginPath();
-    c.ellipse(x - 0.65, y, 2.6, 3.6, 0, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = "#f2c397";
-    c.fillRect(x - 1.3, y - 0.75, 1.3, 1.3);
-    c.restore();
-  }
-  // Taper the lashes at both corners. They travel with the lid and
-  // turn down a little as it closes.
-  c.fillStyle = "#1e100e";
-  c.beginPath();
-  c.moveTo(1399, innerY + 0.5);
-  c.quadraticCurveTo(1409, upper - 3.25, 1419.8, outerY - 1.5);
-  c.quadraticCurveTo(1410, upper + 3.1, 1399, innerY + 0.5);
-  c.fill();
-  for (const u of [0.24, 0.42, 0.57]) {
-    const x = 1401 + 16 * u + 2 * u * u;
-    const y = innerY * (1 - u) ** 2 + 2 * upper * (1 - u) * u + outerY * u * u;
-    c.beginPath();
-    c.moveTo(x - 1, y);
-    c.quadraticCurveTo(x - 1, y + 1.4, x - 2.8 + blink, y + 3.8 + blink - 2.7 * look);
-    c.quadraticCurveTo(x + 0.2, y + 2.9 - 1.8 * look, x + 1.2, y - 0.6);
-    c.fill();
-  }
-  c.restore();
-}
-
-const mouth = new Path2D("M1401 436 Q1399 442 1405.7 444 Q1404 450 1411 451 Q1419 448 1420 440 L1412 437Z");
-
-function expression(c: Brush, img: HTMLImageElement, { blink, glance, smile }: Pose) {
-  eyelids(c, blink, glance);
-  if (!smile) return;
-  c.save();
-  // A little colour rises in the cheek before she closes her eyes.
-  c.globalAlpha = smile;
-  const cheek = c.createRadialGradient(1421, 420, 2, 1421, 420, 15);
-  cheek.addColorStop(0, "#e4735494");
-  cheek.addColorStop(1, "#c4472900");
-  c.fillStyle = cheek;
-  c.fillRect(1406, 405, 30, 30);
-  // Clear the resting corner into the surrounding skin. Stretch the
-  // painted lips towards the cheek, keeping their front edge anchored.
-  c.globalAlpha = Math.min(1, smile * 3);
-  const skin = c.createRadialGradient(1413, 443, 5, 1413, 443, 11);
-  skin.addColorStop(0, "#b66b46");
-  skin.addColorStop(1, "#b66b4600");
-  c.fillStyle = skin;
-  c.fillRect(1406, 434, 20, 18);
-  c.globalAlpha = 1;
-  c.translate(1401, 442);
-  c.transform(1 + 0.24 * smile, -0.32 * smile, -0.1 * smile, 1 - 0.11 * smile, 0, 0);
-  c.translate(-1401, -442);
-  cut(c, img, mouth);
-  c.restore();
 }
 
 // A wrist follows the edge of the paper, then traces a high arc to her
@@ -287,7 +175,7 @@ export function passenger(c: Brush, img: HTMLImageElement, t: number, pose: Pose
   c.fillStyle = "#301b17";
   c.fill(new Path2D("M1365 389Q1359 326 1467 316Q1556 312 1555 397L1515 421 1385 396Z"));
   cut(c, img, head);
-  expression(c, img, pose);
+  expression(c, pose);
   {
     // Ringlets spring free from the pins at the temple and nape.
     for (let i = 0; i < 16; i++) {
