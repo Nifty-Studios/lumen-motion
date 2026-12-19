@@ -34,7 +34,7 @@ for (let f = 0; f < cursor; f++) {
 }
 assert.ok(poseAt(380).page > 0 && poseAt(380).page < 1);
 assert.equal(poseAt(459).edition, 1);
-assert.equal(poseAt(575).smile, 1);
+assert.equal(poseAt(575).cover, 1);
 assert.equal(poseAt(594).blink, 1);
 assert.equal(poseAt(683).mess, 0);
 assert.equal(poseAt(717).hat, 1);

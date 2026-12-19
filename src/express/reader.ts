@@ -104,7 +104,7 @@ function arm(
 }
 
 export function passenger(c: Brush, img: HTMLImageElement, t: number, pose: Pose) {
-  const { lap, reach, hat: fix, mess, tilt, edition } = pose;
+  const { lap, reach, cover, hat: fix, mess, tilt, edition } = pose;
   const page = pose.page;
   const flip = Math.sin(Math.PI * page);
   c.save();
@@ -168,7 +168,7 @@ export function passenger(c: Brush, img: HTMLImageElement, t: number, pose: Pose
   c.restore();
   c.save();
   c.translate(1480, 452);
-  const nod = 0.026 * reach + 0.019 * pose.smile - 0.034 * flip + 0.017 * pose.read - 0.012 * inhale;
+  const nod = 0.026 * reach - 0.048 * cover - 0.034 * flip + 0.017 * pose.read - 0.012 * inhale;
   c.rotate(nod);
   c.translate(-1480, -452);
   // Keep an unbroken mass of hair under the hat when the brim tips up.
@@ -240,10 +240,10 @@ export function passenger(c: Brush, img: HTMLImageElement, t: number, pose: Pose
   const sweep = Math.sin(lift * Math.PI);
   // Sweep the loose curl back, then settle the front edge of the hat.
   const comb = 1 - mess;
-  const templeX = 1425 + 39 * comb - 9 * fix;
-  const templeY = 465 - 19 * comb - 43 * fix;
+  const templeX = 1414 * cover + (1425 + 39 * comb - 9 * fix) * (1 - cover);
+  const templeY = 456 * cover + (465 - 19 * comb - 43 * fix) * (1 - cover);
   const x = gripX * (1 - lift) + (templeX + sway) * reach - 50 * sweep;
   const y = gripY * (1 - lift) + (templeY - rise) * reach;
-  arm(c, img, x, y, lift, Math.PI + 0.38 + angle * (1 - lift) + 1.6 * reach, sx, sy);
+  arm(c, img, x, y, lift, Math.PI + 0.38 + angle * (1 - lift) + (1.6 - 0.61 * cover) * reach, sx, sy);
   c.restore();
 }

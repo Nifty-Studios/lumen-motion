@@ -4,7 +4,7 @@ export const shots = [
   { name: "Reading", from: 150, durationInFrames: 150 },
   { name: "Turning the page", from: 300, durationInFrames: 160 },
   { name: "Loose curls", from: 460, durationInFrames: 50 },
-  { name: "The smile", from: 510, durationInFrames: 66 },
+  { name: "Hiding behind her glove", from: 510, durationInFrames: 66 },
   { name: "A soft blink", from: 576, durationInFrames: 36 },
   { name: "Tucking the curls", from: 612, durationInFrames: 72 },
   { name: "Straightening the brim", from: 684, durationInFrames: 66 },

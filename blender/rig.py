@@ -38,19 +38,16 @@ camera.data.ortho_scale = 16.72
 camera.location = (8.36,-4.705,24)
 scene.camera = camera
 for f,name in [(1,'Through the glass'),(151,'Reading'),(301,'Turning the page'),(461,'Loose curls'),
-               (511,'The smile'),(577,'A soft blink'),(613,'Tucking the curls'),(685,'Straightening the brim'),(751,'Back to the paper')]:
+               (511,'Hiding behind her glove'),(577,'A soft blink'),(613,'Tucking the curls'),(685,'Straightening the brim'),(751,'Back to the paper')]:
     scene.timeline_markers.new(name, frame=f)
 
 # Times relative to the third tap. Author each channel separately so a tap
 # can interrupt reading without restarting the world or the breathing cycle.
 control = obj('Expression and gesture')
 control.location = (17,-4,0)
-tracks = dict(lap=(.18,1.05,4.45,5.55), reach=(.85,1.58,3.95,4.7),
+tracks = dict(lap=(.18,1.05,4.45,5.55), cover=(.36,.92,1.6,2.15), reach=(.36,1.02,3.95,4.7),
               hat=(2.72,3.31,3.95,4.52), glance=(.22,.49,1.1,1.47),
-              smile=(.39,.79,1.43,1.98), blink=(1.13,1.28,1.43,1.74),
-              upperLip=(.43,.82,1.32,1.94), lowerLip=(.51,.94,1.22,1.72),
-              cheek=(.46,.91,1.49,2.08), squint=(.55,1.03,1.44,1.84),
-              dimple=(.56,.88,1.34,1.84),
+              blink=(1.13,1.28,1.43,1.74),
               tilt=(0,.42,3.35,3.86), mess=(0,.24,1.6,2.95))
 start = 511
 for name,times in tracks.items():

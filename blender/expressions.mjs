@@ -38,7 +38,7 @@ window.onload=()=>{
  const ctx=scene.getContext("2d");
  ctx.setTransform(4,0,0,4,-1350*4,-362*4);
  for(const f of [459,483,510])story.touch(f/60);
- [530,544,552,561,575,581,590,600,612].forEach((f,i)=>{
+ [530,549,561,575,594,608,625,645,683].forEach((f,i)=>{
  const x=i%3*400,y=Math.floor(i/3)*260;
  ctx.drawImage(document.querySelector("#cabin"),0,0);
  passenger(ctx,document.querySelector("#reader"),f/60,story.pose(f/60));
