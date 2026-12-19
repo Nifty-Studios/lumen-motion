@@ -44,7 +44,7 @@ const input = process.argv[2];
 if (input === "--frames") {
   console.log(stills.map(({ frame }) => frame).join(","));
 } else {
-  const folder = "out/steam-express";
+  const folder = input === "out/blender/proof" ? "out/blender/gallery" : "out/steam-express";
   const seen = new Set();
   const images = stills.map(({ source }) => {
     const data = readFileSync(join(input ?? "out/express-frames", source));

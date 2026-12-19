@@ -34,6 +34,11 @@ export function poseAt(f: number) {
   return {
     blink,
     glance: hold(526, 541, 570, 585),
+    upperLip: hold(536, 559, 589, 626),
+    lowerLip: hold(541, 566, 583, 613),
+    cheek: hold(538, 565, 599, 635),
+    squint: hold(543, 572, 596, 620),
+    dimple: hold(544, 563, 590, 620),
     smile: hold(535, 558, 594, 623),
     lap: hold(510, 543, 784, 851),
     reach: hold(571, 616, 747, 797),
