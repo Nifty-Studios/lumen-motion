@@ -35,7 +35,12 @@ for (let f = 0; f < cursor; f++) {
 assert.ok(poseAt(380).page > 0 && poseAt(380).page < 1);
 assert.equal(poseAt(459).edition, 1);
 assert.equal(poseAt(575).cover, 1);
-assert.equal(poseAt(594).blink, 1);
+assert.ok(poseAt(583).shake > 0 && poseAt(596).shake < 0);
+for (let f = 510; f < 850; f++) {
+  const pose = poseAt(f);
+  assert.equal(pose.blink, 0);
+  if (pose.shake) assert.equal(pose.cover, 1);
+}
 assert.equal(poseAt(683).mess, 0);
 assert.equal(poseAt(717).hat, 1);
 assert.equal(poseAt(899).lap, 0);

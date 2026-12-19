@@ -84,7 +84,7 @@ for(f=0;f<900;f++){
  const t=f/60;
  if([459,483,510].includes(f))story.touch(t);
  const pose=story.pose(t);
- active=Boolean(pose.blink||pose.glance||pose.mess);
+ active=Boolean(pose.blink||pose.mess);
  passenger(pen,img,t,pose);
  if(f!==0)continue;
  airship(pen,img,t,.2);plate(pen,'Airship',715,158,184,135);

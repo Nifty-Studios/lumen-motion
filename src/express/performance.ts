@@ -15,7 +15,7 @@ export function ramp(frame: number, start: number, end: number) {
 export function poseAt(f: number) {
   const move = (start: number, end: number) => ramp(f, start, end);
   const hold = (a: number, b: number, c: number, d: number) => move(a, b) - move(c, d);
-  const blink = hold(217, 224, 228, 241) + hold(577, 586, 595, 610) + hold(852, 859, 863, 876);
+  const blink = hold(217, 224, 228, 241) + hold(852, 859, 863, 876);
   const page = move(305, 451);
   const hat = hold(680, 708, 733, 770);
   const tilt =
@@ -33,9 +33,9 @@ export function poseAt(f: number) {
   const comb = move(614, 678);
   return {
     blink,
-    glance: hold(526, 541, 570, 585),
+    shake: hold(572, 583, 584, 596) - 0.74 * hold(584, 596, 597, 607),
     lap: hold(510, 543, 784, 851),
-    cover: hold(532, 565, 606, 639),
+    cover: hold(532, 565, 609, 639),
     reach: hold(532, 571, 747, 797),
     hat,
     tilt,
